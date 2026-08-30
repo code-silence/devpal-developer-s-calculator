@@ -108,5 +108,13 @@ class ToolConstants {
       icon: Icons.text_fields,
       route: '/tools/lorem-ipsum',
     ),
+    ToolItem(
+      id: 'qr_generator',
+      name: 'QR Generator',
+      description: 'Generate QR codes from text or URLs.',
+      category: 'QR',
+      icon: Icons.qr_code_2_rounded,
+      route: '/tools/qr',
+    ),
   ];
 }

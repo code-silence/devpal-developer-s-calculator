@@ -41,6 +41,9 @@ dependencies:
   crypto: ^3.0.7
   sqflite: ^2.4.3
   path: ^1.9.1
+  qr_flutter: ^4.1.0
+  image_gallery_saver_plus: ^5.1.1
+  share_plus: ^13.3.0
 
 dev_dependencies:
   flutter_test:

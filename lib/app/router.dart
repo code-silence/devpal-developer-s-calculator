@@ -12,6 +12,7 @@ import '../features/converters/views/number_base_screen.dart';
 import '../features/regex/views/regex_screen.dart';
 import '../features/security/views/jwt_screen.dart';
 import '../features/generators/views/lorem_ipsum_screen.dart';
+import '../features/qr/views/qr_generator_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
@@ -61,6 +62,10 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/tools/lorem-ipsum',
       builder: (context, state) => const LoremIpsumScreen(),
+    ),
+    GoRoute(
+      path: '/tools/qr',
+      builder: (context, state) => const QrGeneratorScreen(),
     ),
   ],
 );
