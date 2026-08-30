@@ -17,6 +17,7 @@ class UuidScreen extends ConsumerWidget {
     return ToolPage(
       title: 'UUID Generator',
       description: 'Generate random UUID version 4 identifiers.',
+      toolId: 'uuid',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

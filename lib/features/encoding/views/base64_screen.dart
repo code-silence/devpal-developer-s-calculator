@@ -30,6 +30,7 @@ class _Base64ScreenState extends ConsumerState<Base64Screen> {
     return ToolPage(
       title: 'Base64',
       description: 'Encode text to Base64 or decode Base64 back to text.',
+      toolId: 'base64',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

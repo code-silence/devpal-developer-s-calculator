@@ -17,6 +17,8 @@ class ColorScreen extends ConsumerWidget {
     return ToolPage(
       title: 'Color Converter',
       description: 'Pick a color and view its developer color formats.',
+      toolId: 'color_converter',
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

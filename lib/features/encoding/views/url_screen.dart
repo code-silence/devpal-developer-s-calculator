@@ -30,6 +30,8 @@ class _UrlScreenState extends ConsumerState<UrlScreen> {
     return ToolPage(
       title: 'URL Encoder / Decoder',
       description: 'Encode or decode URL components safely.',
+        toolId: 'url_encoder',
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

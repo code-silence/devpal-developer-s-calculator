@@ -35,6 +35,7 @@ class _TimestampScreenState extends ConsumerState<TimestampScreen> {
     return ToolPage(
       title: 'Timestamp Converter',
       description: 'Convert Unix timestamps and date/time values.',
+      toolId: 'timestamp',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

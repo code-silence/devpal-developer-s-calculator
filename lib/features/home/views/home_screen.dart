@@ -55,6 +55,41 @@ class HomeScreen extends StatelessWidget {
               icon: const Icon(Icons.palette),
               label: const Text('Color Converter'),
             ),
+            FilledButton.icon(
+              onPressed: () {
+                context.push('/tools/hash');
+              },
+              icon: const Icon(Icons.tag),
+              label: const Text('Hash Generator'),
+            ),
+            FilledButton.icon(
+              onPressed: () {
+                context.push('/tools/number-base');
+              },
+              icon: const Icon(Icons.calculate),
+              label: const Text('Number Base Converter'),
+            ),
+            FilledButton.icon(
+              onPressed: () {
+                context.push('/tools/regex');
+              },
+              icon: const Icon(Icons.pattern),
+              label: const Text('Regex Tester'),
+            ),
+            FilledButton.icon(
+              onPressed: () {
+                context.push('/tools/jwt');
+              },
+              icon: const Icon(Icons.token),
+              label: const Text('JWT Decoder'),
+            ),
+            FilledButton.icon(
+              onPressed: () {
+                context.push('/tools/lorem-ipsum');
+              },
+              icon: const Icon(Icons.text_fields),
+              label: const Text('Lorem Ipsum'),
+            ),
           ],
         ),
       ),

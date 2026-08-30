@@ -7,6 +7,11 @@ import '../features/encoding/views/url_screen.dart';
 import '../features/generators/views/uuid_screen.dart';
 import '../features/converters/views/timestamp_screen.dart';
 import '../features/converters/views/color_screen.dart';
+import '../features/security/views/hash_screen.dart';
+import '../features/converters/views/number_base_screen.dart';
+import '../features/regex/views/regex_screen.dart';
+import '../features/security/views/jwt_screen.dart';
+import '../features/generators/views/lorem_ipsum_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
@@ -36,6 +41,26 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/tools/color',
       builder: (context, state) => const ColorScreen(),
+    ),
+
+    GoRoute(
+      path: '/tools/hash',
+      builder: (context, state) => const HashScreen(),
+    ),
+
+    GoRoute(
+      path: '/tools/number-base',
+      builder: (context, state) => const NumberBaseScreen(),
+    ),
+
+    GoRoute(
+      path: '/tools/regex',
+      builder: (context, state) => const RegexScreen(),
+    ),
+    GoRoute(path: '/tools/jwt', builder: (context, state) => const JwtScreen()),
+    GoRoute(
+      path: '/tools/lorem-ipsum',
+      builder: (context, state) => const LoremIpsumScreen(),
     ),
   ],
 );

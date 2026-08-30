@@ -32,6 +32,7 @@ class _JsonFormatterScreenState
     return ToolPage(
       title: 'JSON Formatter',
       description: 'Format, validate, and minify JSON.',
+      toolId: 'json_formatter',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
