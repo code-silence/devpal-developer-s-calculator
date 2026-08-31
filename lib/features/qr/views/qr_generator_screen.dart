@@ -6,6 +6,8 @@ import 'package:image_gallery_saver_plus/image_gallery_saver_plus.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/widgets/favourite_button.dart';
+
 class QrGeneratorScreen extends StatefulWidget {
   const QrGeneratorScreen({super.key});
 
@@ -42,65 +44,63 @@ class _QrGeneratorScreenState extends State<QrGeneratorScreen> {
     });
   }
 
-Future<Uint8List?> _generateQrBytes() async {
-  if (_data.isEmpty) return null;
+  Future<Uint8List?> _generateQrBytes() async {
+    if (_data.isEmpty) return null;
 
-  const double qrSize = 1000;
-  const double padding = 80;
-  const double totalSize = qrSize + (padding * 2);
+    const double qrSize = 1000;
+    const double padding = 80;
+    const double totalSize = qrSize + (padding * 2);
 
-  final painter = QrPainter(
-  data: _data,
-  version: QrVersions.auto,
-  gapless: true,
-  eyeStyle: const QrEyeStyle(
-    eyeShape: QrEyeShape.square,
-    color: Colors.black,
-  ),
-  dataModuleStyle: const QrDataModuleStyle(
-    dataModuleShape: QrDataModuleShape.square,
-    color: Colors.black,
-  ),
-);
+    final painter = QrPainter(
+      data: _data,
+      version: QrVersions.auto,
+      gapless: true,
+      eyeStyle: const QrEyeStyle(
+        eyeShape: QrEyeShape.square,
+        color: Colors.black,
+      ),
+      dataModuleStyle: const QrDataModuleStyle(
+        dataModuleShape: QrDataModuleShape.square,
+        color: Colors.black,
+      ),
+    );
 
-  final recorder = ui.PictureRecorder();
-  final canvas = Canvas(recorder);
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
 
-  // White background
-  canvas.drawRect(
-    const Rect.fromLTWH(
-      0,
-      0,
-      totalSize,
-      totalSize,
-    ),
-    Paint()..color = Colors.white,
-  );
+    // White background
+    canvas.drawRect(
+      const Rect.fromLTWH(
+        0,
+        0,
+        totalSize,
+        totalSize,
+      ),
+      Paint()..color = Colors.white,
+    );
 
-  // Move canvas so the QR gets padding around it.
-  canvas.translate(padding, padding);
+    // Add white space around the QR code.
+    canvas.translate(padding, padding);
 
-  // Draw QR
-  painter.paint(
-    canvas,
-    const Size(qrSize, qrSize),
-  );
+    // Draw QR
+    painter.paint(
+      canvas,
+      const Size(qrSize, qrSize),
+    );
 
-  final picture = recorder.endRecording();
+    final picture = recorder.endRecording();
 
-  final image = await picture.toImage(
-    totalSize.toInt(),
-    totalSize.toInt(),
-  );
+    final image = await picture.toImage(
+      totalSize.toInt(),
+      totalSize.toInt(),
+    );
 
-  final byteData = await image.toByteData(
-    format: ui.ImageByteFormat.png,
-  );
+    final byteData = await image.toByteData(
+      format: ui.ImageByteFormat.png,
+    );
 
-  return byteData?.buffer.asUint8List();
-}
-
-
+    return byteData?.buffer.asUint8List();
+  }
 
   Future<void> _saveQr() async {
     if (_data.isEmpty || _isSaving || _isSharing) return;
@@ -129,16 +129,20 @@ Future<Uint8List?> _generateQrBytes() async {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            success ? 'QR code saved to gallery.' : 'Could not save QR code.',
+            success
+                ? 'QR code saved to gallery.'
+                : 'Could not save QR code.',
           ),
         ),
       );
     } catch (_) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Failed to save QR code.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to save QR code.'),
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() {
@@ -169,14 +173,19 @@ Future<Uint8List?> _generateQrBytes() async {
       );
 
       await SharePlus.instance.share(
-        ShareParams(files: [file], text: 'QR code generated with Dev Pal'),
+        ShareParams(
+          files: [file],
+          text: 'QR code generated with Dev Pal',
+        ),
       );
     } catch (_) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Failed to share QR code.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to share QR code.'),
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() {
@@ -192,7 +201,15 @@ Future<Uint8List?> _generateQrBytes() async {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('QR Generator')),
+      appBar: AppBar(
+        title: const Text('QR Generator'),
+        actions: [
+          FavoriteButton(
+            toolId: 'qr_generator',
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: SafeArea(
         child: GestureDetector(
           behavior: HitTestBehavior.translucent,
@@ -210,14 +227,18 @@ Future<Uint8List?> _generateQrBytes() async {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
+
                 const SizedBox(height: 6),
+
                 Text(
                   'Enter text or a URL to generate a QR code.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
+
                 const SizedBox(height: 24),
+
                 TextField(
                   controller: _controller,
                   minLines: 4,
@@ -242,7 +263,9 @@ Future<Uint8List?> _generateQrBytes() async {
                     setState(() {});
                   },
                 ),
+
                 const SizedBox(height: 16),
+
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
@@ -253,15 +276,19 @@ Future<Uint8List?> _generateQrBytes() async {
                     label: const Text('Generate QR Code'),
                   ),
                 ),
+
                 if (_data.isNotEmpty) ...[
                   const SizedBox(height: 32),
+
                   Text(
                     'Preview',
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+
                   const SizedBox(height: 12),
+
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(24),
@@ -282,16 +309,16 @@ Future<Uint8List?> _generateQrBytes() async {
                       ),
                     ),
                   ),
+
                   const SizedBox(height: 16),
 
-                  // =========================
-                  // SAVE / SHARE
-                  // =========================
+                  // Save / Share
                   Row(
                     children: [
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: (_isSaving || _isSharing) ? null : _saveQr,
+                          onPressed:
+                              (_isSaving || _isSharing) ? null : _saveQr,
                           icon: _isSaving
                               ? const SizedBox(
                                   width: 18,
@@ -300,16 +327,21 @@ Future<Uint8List?> _generateQrBytes() async {
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : const Icon(Icons.download_rounded),
-                          label: Text(_isSaving ? 'Saving...' : 'Save'),
+                              : const Icon(
+                                  Icons.download_rounded,
+                                ),
+                          label: Text(
+                            _isSaving ? 'Saving...' : 'Save',
+                          ),
                         ),
                       ),
+
                       const SizedBox(width: 12),
+
                       Expanded(
                         child: FilledButton.icon(
-                          onPressed: (_isSaving || _isSharing)
-                              ? null
-                              : _shareQr,
+                          onPressed:
+                              (_isSaving || _isSharing) ? null : _shareQr,
                           icon: _isSharing
                               ? const SizedBox(
                                   width: 18,
@@ -319,8 +351,12 @@ Future<Uint8List?> _generateQrBytes() async {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Icon(Icons.share_rounded),
-                          label: Text(_isSharing ? 'Sharing...' : 'Share'),
+                              : const Icon(
+                                  Icons.share_rounded,
+                                ),
+                          label: Text(
+                            _isSharing ? 'Sharing...' : 'Share',
+                          ),
                         ),
                       ),
                     ],
@@ -334,7 +370,9 @@ Future<Uint8List?> _generateQrBytes() async {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+
                   const SizedBox(height: 6),
+
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
