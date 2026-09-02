@@ -116,5 +116,13 @@ class ToolConstants {
       icon: Icons.qr_code_2_rounded,
       route: '/tools/qr',
     ),
+    ToolItem(
+      id: 'qr_scanner',
+      name: 'QR Scanner',
+      description: 'Scan QR codes using your device camera.',
+      category: 'Scanner',
+      icon: Icons.qr_code_scanner_rounded,
+      route: '/tools/qr-scanner',
+    ),
   ];
 }
