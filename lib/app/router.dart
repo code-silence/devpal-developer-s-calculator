@@ -14,6 +14,11 @@ import '../features/security/views/jwt_screen.dart';
 import '../features/generators/views/lorem_ipsum_screen.dart';
 import '../features/qr/views/qr_generator_screen.dart';
 import '../features/qr/views/qr_scanner_screen.dart';
+import '../features/diff/views/diff_checker_screen.dart';
+import '../features/snippets/views/snippets_screen.dart';
+import '../features/snippets/views/snippet_editor_screen.dart';
+import '../features/snippets/views/snippet_viewer_screen.dart';
+import '../features/snippets/models/snippet_model.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
@@ -71,6 +76,41 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/tools/qr-scanner',
       builder: (context, state) => const QrScannerScreen(),
+    ),
+    GoRoute(
+      path: '/tools/diff',
+      builder: (context, state) => const DiffCheckerScreen(),
+    ),
+    GoRoute(
+      path: '/tools/snippets',
+      builder: (context, state) {
+        return const SnippetsScreen();
+      },
+    ),
+
+    GoRoute(
+      path: '/tools/snippets/new',
+      builder: (context, state) {
+        return const SnippetEditorScreen();
+      },
+    ),
+
+    GoRoute(
+      path: '/tools/snippets/edit',
+      builder: (context, state) {
+        final snippet = state.extra as SnippetModel;
+
+        return SnippetEditorScreen(snippet: snippet);
+      },
+    ),
+
+    GoRoute(
+      path: '/tools/snippets/view',
+      builder: (context, state) {
+        final snippet = state.extra as SnippetModel;
+
+        return SnippetViewerScreen(snippet: snippet);
+      },
     ),
   ],
 );

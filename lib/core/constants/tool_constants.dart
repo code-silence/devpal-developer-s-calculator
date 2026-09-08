@@ -124,5 +124,21 @@ class ToolConstants {
       icon: Icons.qr_code_scanner_rounded,
       route: '/tools/qr-scanner',
     ),
+    ToolItem(
+      id: 'diff_checker',
+      name: 'Diff Checker',
+      description: 'Compare two texts or code snippets.',
+      category: 'Developer',
+      icon: Icons.compare_arrows_rounded,
+      route: '/tools/diff',
+    ),
+    ToolItem(
+      id: 'snippet_manager',
+      name: 'Snippet Manager',
+      description: 'Save, organize and reuse your code snippets.',
+      category: 'Developer',
+      icon: Icons.snippet_folder_rounded,
+      route: '/tools/snippets',
+    ),
   ];
 }
