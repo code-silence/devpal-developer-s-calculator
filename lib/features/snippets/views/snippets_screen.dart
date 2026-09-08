@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import '../../../core/widgets/favourite_button.dart';
 import '../models/snippet_model.dart';
 import '../providers/snippets_provider.dart';
 
@@ -37,15 +37,11 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
           snippet.tags.toLowerCase().contains(query);
 
       final matchesLanguage =
-          _selectedLanguage == 'All' ||
-          snippet.language == _selectedLanguage;
+          _selectedLanguage == 'All' || snippet.language == _selectedLanguage;
 
-      final matchesFavorite =
-          !_favoritesOnly || snippet.isFavorite;
+      final matchesFavorite = !_favoritesOnly || snippet.isFavorite;
 
-      return matchesSearch &&
-          matchesLanguage &&
-          matchesFavorite;
+      return matchesSearch && matchesLanguage && matchesFavorite;
     }).toList();
   }
 
@@ -68,9 +64,7 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
       builder: (context) {
         return AlertDialog(
           title: const Text('Delete snippet?'),
-          content: Text(
-            'Are you sure you want to delete "${snippet.title}"?',
-          ),
+          content: Text('Are you sure you want to delete "${snippet.title}"?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -87,33 +81,28 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
 
     if (confirmed != true) return;
 
-    await ref
-        .read(snippetsProvider.notifier)
-        .deleteSnippet(snippet.id!);
+    await ref.read(snippetsProvider.notifier).deleteSnippet(snippet.id!);
   }
 
   void _openSnippet(SnippetModel snippet) {
-    context.push(
-      '/tools/snippets/view',
-      extra: snippet,
-    );
+    context.push('/tools/snippets/view', extra: snippet);
   }
 
   void _editSnippet(SnippetModel snippet) {
-    context.push(
-      '/tools/snippets/edit',
-      extra: snippet,
-    );
+    context.push('/tools/snippets/edit', extra: snippet);
   }
 
   @override
   Widget build(BuildContext context) {
     final snippetsAsync = ref.watch(snippetsProvider);
-    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Snippet Manager'),
+        actions: [
+          FavoriteButton(toolId: 'snippet_manager'),
+          const SizedBox(width: 8),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/tools/snippets/new'),
@@ -125,9 +114,7 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
           behavior: HitTestBehavior.translucent,
           onTap: () => FocusScope.of(context).unfocus(),
           child: snippetsAsync.when(
-            loading: () => const Center(
-              child: CircularProgressIndicator(),
-            ),
+            loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) => Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -143,62 +130,32 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
 
               return RefreshIndicator(
                 onRefresh: () {
-                  return ref
-                      .read(snippetsProvider.notifier)
-                      .refreshSnippets();
+                  return ref.read(snippetsProvider.notifier).refreshSnippets();
                 },
                 child: CustomScrollView(
                   slivers: [
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        20,
-                        16,
-                        20,
-                        0,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                       sliver: SliverToBoxAdapter(
-                        child: _buildHeader(
-                          context,
-                          snippets.length,
-                        ),
+                        child: _buildHeader(context, snippets.length),
                       ),
                     ),
 
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        20,
-                        20,
-                        20,
-                        0,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: _buildSearch(context),
-                      ),
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                      sliver: SliverToBoxAdapter(child: _buildSearch(context)),
                     ),
 
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        20,
-                        12,
-                        20,
-                        0,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
                       sliver: SliverToBoxAdapter(
-                        child: _buildFilters(
-                          context,
-                          languages,
-                        ),
+                        child: _buildFilters(context, languages),
                       ),
                     ),
 
                     if (filtered.isEmpty)
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(
-                          20,
-                          32,
-                          20,
-                          120,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(20, 32, 20, 120),
                         sliver: SliverToBoxAdapter(
                           child: _buildEmptyState(
                             context,
@@ -208,12 +165,7 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
                       )
                     else
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(
-                          20,
-                          24,
-                          20,
-                          120,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
                         sliver: SliverList.separated(
                           itemCount: filtered.length,
                           separatorBuilder: (_, _) =>
@@ -236,9 +188,7 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
 
                               onFavorite: () {
                                 ref
-                                    .read(
-                                      snippetsProvider.notifier,
-                                    )
+                                    .read(snippetsProvider.notifier)
                                     .toggleFavorite(snippet);
                               },
 
@@ -259,10 +209,7 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
     );
   }
 
-  Widget _buildHeader(
-    BuildContext context,
-    int count,
-  ) {
+  Widget _buildHeader(BuildContext context, int count) {
     final theme = Theme.of(context);
 
     return Row(
@@ -271,36 +218,27 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
           width: 46,
           height: 46,
           decoration: BoxDecoration(
-            color: const Color(0xFF00E5FF)
-                .withValues(alpha: 0.12),
+            color: const Color(0xFF00E5FF).withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(14),
           ),
-          child: const Icon(
-            Icons.code_rounded,
-            color: Color(0xFF00E5FF),
-          ),
+          child: const Icon(Icons.code_rounded, color: Color(0xFF00E5FF)),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Your Code Library',
-                style:
-                    theme.textTheme.titleLarge?.copyWith(
+                style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 '$count ${count == 1 ? 'snippet' : 'snippets'} saved locally',
-                style:
-                    theme.textTheme.bodySmall?.copyWith(
-                  color: theme
-                      .colorScheme
-                      .onSurfaceVariant,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -320,9 +258,7 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
       },
       decoration: InputDecoration(
         hintText: 'Search snippets, code, tags...',
-        prefixIcon: const Icon(
-          Icons.search_rounded,
-        ),
+        prefixIcon: const Icon(Icons.search_rounded),
         suffixIcon: _searchQuery.isNotEmpty
             ? IconButton(
                 tooltip: 'Clear search',
@@ -333,23 +269,16 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
                     _searchQuery = '';
                   });
                 },
-                icon: const Icon(
-                  Icons.clear_rounded,
-                ),
+                icon: const Icon(Icons.clear_rounded),
               )
             : null,
         filled: true,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );
   }
 
-  Widget _buildFilters(
-    BuildContext context,
-    List<String> languages,
-  ) {
+  Widget _buildFilters(BuildContext context, List<String> languages) {
     final theme = Theme.of(context);
 
     return SizedBox(
@@ -360,9 +289,7 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
           FilterChip(
             label: const Text('Favorites'),
             avatar: Icon(
-              _favoritesOnly
-                  ? Icons.star_rounded
-                  : Icons.star_border_rounded,
+              _favoritesOnly ? Icons.star_rounded : Icons.star_border_rounded,
               size: 18,
             ),
             selected: _favoritesOnly,
@@ -376,12 +303,10 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
           const SizedBox(width: 8),
 
           ...languages.map((language) {
-            final selected =
-                _selectedLanguage == language;
+            final selected = _selectedLanguage == language;
 
             return Padding(
-              padding:
-                  const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.only(right: 8),
               child: ChoiceChip(
                 label: Text(language),
                 selected: selected,
@@ -390,8 +315,7 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
                     _selectedLanguage = language;
                   });
                 },
-                selectedColor:
-                    theme.colorScheme.primaryContainer,
+                selectedColor: theme.colorScheme.primaryContainer,
               ),
             );
           }),
@@ -400,39 +324,28 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
     );
   }
 
-  Widget _buildEmptyState(
-    BuildContext context, {
-    required bool hasSnippets,
-  }) {
+  Widget _buildEmptyState(BuildContext context, {required bool hasSnippets}) {
     final theme = Theme.of(context);
 
     final filtered =
-        _searchQuery.isNotEmpty ||
-        _selectedLanguage != 'All' ||
-        _favoritesOnly;
+        _searchQuery.isNotEmpty || _selectedLanguage != 'All' || _favoritesOnly;
 
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: theme
-            .colorScheme
-            .surfaceContainerHighest,
+        color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         children: [
           Icon(
-            filtered
-                ? Icons.search_off_rounded
-                : Icons.code_off_rounded,
+            filtered ? Icons.search_off_rounded : Icons.code_off_rounded,
             size: 42,
             color: theme.colorScheme.primary,
           ),
           const SizedBox(height: 14),
           Text(
-            filtered
-                ? 'No matching snippets'
-                : 'No snippets yet',
+            filtered ? 'No matching snippets' : 'No snippets yet',
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -444,8 +357,7 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
                 : 'Save useful pieces of code here for quick access.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color:
-                  theme.colorScheme.onSurfaceVariant,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
           if (filtered) ...[
@@ -497,8 +409,7 @@ class _SnippetCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
@@ -506,12 +417,8 @@ class _SnippetCard extends StatelessWidget {
                     child: Text(
                       snippet.title,
                       maxLines: 1,
-                      overflow:
-                          TextOverflow.ellipsis,
-                      style: theme
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -528,8 +435,7 @@ class _SnippetCard extends StatelessWidget {
                           : Icons.star_border_rounded,
                       color: snippet.isFavorite
                           ? const Color(0xFFFFB703)
-                          : colorScheme
-                              .onSurfaceVariant,
+                          : colorScheme.onSurfaceVariant,
                     ),
                   ),
 
@@ -541,15 +447,12 @@ class _SnippetCard extends StatelessWidget {
                         onDelete();
                       }
                     },
-                    itemBuilder: (context) =>
-                        const [
+                    itemBuilder: (context) => const [
                       PopupMenuItem(
                         value: 'edit',
                         child: Row(
                           children: [
-                            Icon(
-                              Icons.edit_outlined,
-                            ),
+                            Icon(Icons.edit_outlined),
                             SizedBox(width: 10),
                             Text('Edit'),
                           ],
@@ -559,9 +462,7 @@ class _SnippetCard extends StatelessWidget {
                         value: 'delete',
                         child: Row(
                           children: [
-                            Icon(
-                              Icons.delete_outline_rounded,
-                            ),
+                            Icon(Icons.delete_outline_rounded),
                             SizedBox(width: 10),
                             Text('Delete'),
                           ],
@@ -577,46 +478,34 @@ class _SnippetCard extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(
+                    padding: const EdgeInsets.symmetric(
                       horizontal: 8,
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: colorScheme
-                          .primaryContainer,
-                      borderRadius:
-                          BorderRadius.circular(7),
+                      color: colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(7),
                     ),
                     child: Text(
                       snippet.language,
                       style: TextStyle(
-                        color: colorScheme
-                            .onPrimaryContainer,
+                        color: colorScheme.onPrimaryContainer,
                         fontSize: 11,
-                        fontWeight:
-                            FontWeight.w700,
+                        fontWeight: FontWeight.w700,
                         fontFamily: 'monospace',
                       ),
                     ),
                   ),
 
-                  if (snippet.tags
-                      .trim()
-                      .isNotEmpty) ...[
+                  if (snippet.tags.trim().isNotEmpty) ...[
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         snippet.tags,
                         maxLines: 1,
-                        overflow:
-                            TextOverflow.ellipsis,
-                        style: theme
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(
-                          color: colorScheme
-                              .onSurfaceVariant,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -628,17 +517,11 @@ class _SnippetCard extends StatelessWidget {
 
               Container(
                 width: double.infinity,
-                constraints:
-                    const BoxConstraints(
-                  maxHeight: 110,
-                ),
-                padding:
-                    const EdgeInsets.all(12),
+                constraints: const BoxConstraints(maxHeight: 110),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color:
-                      const Color(0xFF0D1117),
-                  borderRadius:
-                      BorderRadius.circular(10),
+                  color: const Color(0xFF0D1117),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   snippet.code,
